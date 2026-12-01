@@ -7,6 +7,7 @@
 
   1) صورة سينمائية لكل مشهد بالذكاء الاصطناعي (z-ai CLI — 768×1344 عمودي)
   2) تعليق صوتي بالعامية المصرية عبر edge-tts (ar-EG-ShakirNeural افتراضياً)
+     — استدعاء داخل العملية + تثبيت تلقائي للحزمة عند غيابها (مناعة ضد إعادة تهيئة البيئة)
   3) تركيب إطار 1080×1920 بهوية القناة: خط Tajawal، تسمية توضيحية ذهبية،
      تدرجات وتعتيم وحدة سينمائية وحبيبات فيلم وشريط الهوية السماوي
   4) موسيقى توتر مولّدة محلياً (درون + نبضات قلب) إن لم توجد موسيقى
@@ -139,21 +140,54 @@ def gen_ai_image(prompt, out_path, retries=2):
     return False
 
 
+def _ensure_edge_tts():
+    """التأكد من توفر حزمة edge-tts وتثبيتها تلقائياً إن غابت (مناعة ضد إعادة تهيئة البيئة)."""
+    try:
+        import edge_tts  # noqa: F401
+        return True
+    except ImportError:
+        pass
+    print("  تثبيت edge-tts تلقائياً (مرة واحدة)…")
+    ok, log = run_cmd([sys.executable, "-m", "pip", "install",
+                       "-q", "edge-tts"], 300)
+    if not ok:
+        print("  فشل تثبيت edge-tts:", log.strip()[-200:])
+        return False
+    try:
+        import edge_tts  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _tts_save(text, voice, rate, out_path):
+    """توليد الصوت داخل العملية نفسها (بدون الاعتماد على مسار edge-tts التنفيذي)."""
+    import asyncio
+    import edge_tts
+
+    async def _run():
+        com = edge_tts.Communicate(text, voice, rate=rate)
+        await com.save(str(out_path))
+
+    asyncio.run(_run())
+
+
 def gen_vo(text, voice, rate, out_path, retries=2):
     """توليد التعليق الصوتي المصري — ترجع المدة بالثواني أو 0."""
     if out_path.exists():
         d = ffprobe_duration(out_path)
         return d if d > 0.3 else 0.0
+    if not _ensure_edge_tts():
+        print("  ! حزمة edge-tts غير متاحة — سيتواصل الإنتاج بدون تعليق صوتي")
+        return 0.0
     for attempt in range(1, retries + 1):
-        ok, log = run_cmd(["edge-tts", "--voice=%s" % voice,
-                            "--rate=%s" % rate, "--text", text,
-                            "--write-media", str(out_path)])
-        if ok:
+        try:
+            _tts_save(text, voice, rate, out_path)
             d = ffprobe_duration(out_path)
             if d > 0.3:
                 return d
-        else:
-            print("    سجل edge-tts:", log.strip().splitlines()[-1] if log.strip() else "(فارغ)")
+        except Exception as e:  # noqa: BLE001
+            print("    سجل edge-tts:", str(e)[:160])
         time.sleep(2)
     return 0.0
 
