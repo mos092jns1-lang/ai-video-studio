@@ -1,0 +1,24 @@
+# أسرار OAuth — لا ترفع هذه الملفات أبداً
+client_secret.json
+token.json
+*.secret.json
+credentials/
+
+# مخرجات الإنتاج (ثقيلة الحجم)
+output/*
+!output/.gitkeep
+scenes/*
+!scenes/.gitkeep
+assets/characters/*
+!assets/characters/.gitkeep
+assets/music/bg.mp3
+
+# بيانات تشغيلية متغيرة
+data/scene_budget.json
+data/*_seo.json
+data/analytics_*.json
+
+# بايثون
+__pycache__/
+*.pyc
+.venv/

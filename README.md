@@ -68,7 +68,7 @@ pip install -r requirements.txt
 
 1. سجّل الدخول بحساب Google مخصص للقناة (يُفضّل حساب جديد منفصل).
 2. افتح youtube.com واضغط صورة حسابك ثم "إنشاء قناة".
-3. الاسم الرسمي: «راوي الليل» والمعرّف `@RawyElLeil` — صورة القناة والغلاف والوصف
+3. الاسم الرسمي: «خيال» والمعرّف `@KhayalAI` — صورة القناة والغلاف والوصف
    الجاهز للنسخ وكل تفاصيل الهوية في **BRANDING.md**.
 4. فعّل التخصيص المتقدم: كلمات القناة (في BRANDING.md)، بلد النشر: مصر، أضف روابط التواصل.
 
@@ -106,7 +106,7 @@ bash run_pipeline.sh s02 short 2
 bash run_pipeline.sh ep01 long
 
 # التحليل بعد النشر (بساعة وأسبوعياً):
-YT_API_KEY="مفتاحك" python modules/01_analyze_channel.py --handle "@RawyElLeil"
+YT_API_KEY="مفتاحك" python modules/01_analyze_channel.py --handle "@KhayalAI"
 ```
 
 ## رفع الحزمة إلى مستودع GitHub
