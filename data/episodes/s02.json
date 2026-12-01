@@ -1,0 +1,82 @@
+{
+  "kind": "short",
+  "series": "أسرار لا تنتهي",
+  "channel": "خيال",
+  "ep_number": 1,
+  "short_id": "s02",
+  "title_hint": "الصدمة الأولى",
+  "logline": "كريم بيتبع الرقم المجهول لحارة قديمة… يلاقي ألبوم صور قديم فيه طفولته، واللي جنبه وشّه مطموس",
+  "hook": "فتح الألبوم القديم… ولقى صورته وهو طفل!",
+  "voice": "ar-EG-ShakirNeural",
+  "voice_rate": "+10%",
+  "character": "young Egyptian man in his late twenties, short black hair, trimmed beard, wearing a dark grey t-shirt",
+  "style_tokens": "night scene, cinematic, moody, deep blue and purple color palette with warm golden accents, dramatic shadows, photorealistic movie still, 35mm film look, subtle film grain, high quality, highly detailed",
+  "scenes": [
+    {
+      "id": 1,
+      "motion": "in",
+      "bg_prompt": "A young Egyptian man in his late twenties with short black hair and trimmed beard in a dark grey t-shirt staring at his glowing smartphone in shock, dark room, blue screen light on his determined face",
+      "caption": "قرر يدوّر…\nعلى الرقم",
+      "vo": "كريم قرر يدوّر على صاحب الرقم الغريب بنفسه."
+    },
+    {
+      "id": 2,
+      "motion": "out",
+      "bg_prompt": "Dark room lit only by computer monitor screens showing endless search results and loading spinners, silhouette of a man searching at night, cyber suspense mood",
+      "caption": "الرقم مش موجود…\nفي أي مكان",
+      "vo": "الرقم مش مسجّل… في أي مكان."
+    },
+    {
+      "id": 3,
+      "motion": "in",
+      "bg_prompt": "Narrow old Cairo alley at night, hanging colored ornate lamps, ancient wooden balconies, light fog, single distant warm light at the end of the alley, mysterious atmosphere",
+      "caption": "لقا عنوان…\nفي حارة قديمة",
+      "vo": "لقا عنوان… في حارة قديمة."
+    },
+    {
+      "id": 4,
+      "motion": "out",
+      "bg_prompt": "Old wooden apartment door slightly ajar with warm golden light spilling from inside, dark corridor with peeling paint walls, suspense cinematic mood",
+      "caption": "الباب…\nكان مفتوح",
+      "vo": "الباب كان مفتوح… وكأن حد بيستناه."
+    },
+    {
+      "id": 5,
+      "motion": "in",
+      "bg_prompt": "Dusty wooden table with an old leather photo album under a single warm lamp light, dark old room, dust particles floating in the light beam, nostalgic eerie mood",
+      "caption": "على الترابيزة…\nألبوم صور",
+      "vo": "على الترابيزة… ألبوم صور قديم."
+    },
+    {
+      "id": 6,
+      "motion": "out",
+      "bg_prompt": "Old photo album open showing a faded photograph of a smiling little Egyptian boy, warm lamp light, dark room around, nostalgic yet eerie atmosphere",
+      "caption": "فتح الألبوم…\nلقا صورته!",
+      "vo": "فتح الألبوم… لقا صورته وهو طفل!"
+    },
+    {
+      "id": 7,
+      "motion": "in",
+      "bg_prompt": "Old family photograph with one face scratched out and torn away, aged photo paper, dramatic single lamp light, horror mystery mood",
+      "caption": "بس اللي جنبه…\nوشّه مطموس!",
+      "vo": "اللي جنبه… وشّه مطموس بالكامل!"
+    },
+    {
+      "id": 8,
+      "motion": "out",
+      "bg_prompt": "Extreme close-up of the scratched-out face in an old photograph under magnifying warm light, dust, extreme suspense, dark navy and gold tones",
+      "caption": "مين ده؟!\nالحلقة بكرة الساعة ٦",
+      "vo": "مين ده؟… الحلقة الكاملة بكرة."
+    },
+    {
+      "id": 9,
+      "card": "brand",
+      "motion": "in",
+      "caption": "عشان الخيال\nما يقفش",
+      "vo": "اشترك وشغّل الجرس، عشان الخيال ما يقفش."
+    }
+  ],
+  "chapter_names": ["البحث عن الرقم", "الحارة القديمة", "الألبوم القديم", "الوجه المطموس"],
+  "keywords": ["قصص غامضة", "دراما مصرية", "مسلسل قصير", "أسرار لا تنتهي", "ذكاء اصطناعي", "غموض", "خيال"],
+  "hashtags": ["قصص_غامضة", "مسلسل_قصير", "دراما_مصرية", "ذكاء_اصطناعي", "أسرار_لا_تنتهي"]
+}

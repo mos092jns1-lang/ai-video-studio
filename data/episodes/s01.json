@@ -1,0 +1,82 @@
+{
+  "kind": "short",
+  "series": "أسرار لا تنتهي",
+  "channel": "خيال",
+  "ep_number": 1,
+  "short_id": "s01",
+  "title_hint": "الرسالة الغامضة",
+  "logline": "شاب بيستلم رسالة من رقم مجهول فيها صورته وهو نايم… والصورة اتلقطت قبل دقيقة واحدة بس",
+  "hook": "صورته وصلته وهو نايم… قبل دقيقة بس!",
+  "voice": "ar-EG-ShakirNeural",
+  "voice_rate": "+10%",
+  "character": "young Egyptian man in his late twenties, short black hair, trimmed beard, wearing a dark grey t-shirt",
+  "style_tokens": "night scene, cinematic, moody, deep blue and purple color palette, dramatic shadows, photorealistic movie still, 35mm film look, subtle film grain, high quality, highly detailed",
+  "scenes": [
+    {
+      "id": 1,
+      "motion": "in",
+      "bg_prompt": "Dark bedroom at night, a young Egyptian man in his late twenties with short black hair and trimmed beard sleeping in bed, smartphone glowing on the nightstand, cool screen light on his face",
+      "caption": "٣ الفجر…\nالموبايل رنّ",
+      "vo": "في الثالثة فجراً… رنّ موبايل كريم."
+    },
+    {
+      "id": 2,
+      "motion": "out",
+      "bg_prompt": "Extreme close-up of a smartphone screen in the dark showing an unknown caller number, blue glow on trembling fingers, ominous tense mood",
+      "caption": "رقم غريب…\nمش مسجّل عندك",
+      "vo": "رقم غريب… عمره ما اتصل قبل كده."
+    },
+    {
+      "id": 3,
+      "motion": "in",
+      "bg_prompt": "Close-up of a hand holding a glowing smartphone in a dark bedroom, a new message notification with a photo attachment on screen, tense suspenseful atmosphere",
+      "caption": "رسالة واحدة…\nفيها صورة",
+      "vo": "فتح الرسالة… لقاها صورة."
+    },
+    {
+      "id": 4,
+      "motion": "out",
+      "bg_prompt": "Chilling photograph viewed on a smartphone screen: a young Egyptian man with short black hair and trimmed beard sleeping in his own bed at night, shot from above his bed, dark room, eerie suspense horror mood",
+      "caption": "الصورة… صورته\nوهو نايم!",
+      "vo": "الصورة… صورته وهو نايم!"
+    },
+    {
+      "id": 5,
+      "motion": "in",
+      "bg_prompt": "Macro close-up of a phone screen showing a photo timestamp reading 02:59 AM, shaking hand holding the phone, dark surroundings, thriller tension",
+      "caption": "اتلقطت…\nقبل دقيقة بس!",
+      "vo": "اتلقطت… قبل دقيقة بس!"
+    },
+    {
+      "id": 6,
+      "motion": "out",
+      "bg_prompt": "Locked apartment door at night seen from inside the flat, closed bolts and chained lock, dark empty hallway with one dim ceiling light, eerie lonely atmosphere",
+      "caption": "الشقة مقفولة…\nومفيش حد غيره",
+      "vo": "والشقة مقفولة… ومفيش حد غيره."
+    },
+    {
+      "id": 7,
+      "motion": "in",
+      "bg_prompt": "Dark silhouette of a tall figure standing in the corner of a bedroom doorway at night, almost invisible in deep shadows, menacing mysterious presence, moonlight through window blinds",
+      "caption": "طب مين…\nاللي صوّر؟!",
+      "vo": "طب مين… اللي كان جنب السرير؟!"
+    },
+    {
+      "id": 8,
+      "motion": "out",
+      "bg_prompt": "Empty dark cinematic hallway with a single warm golden light glowing at the far end, light fog on the floor, deep navy walls, mysterious inviting atmosphere",
+      "caption": "الحلقة الكاملة…\nبكرة الساعة ٦",
+      "vo": "الحلقة الكاملة… بكرة الساعة ستة."
+    },
+    {
+      "id": 9,
+      "card": "brand",
+      "motion": "in",
+      "caption": "اشترك…\nوشغّل الجرس",
+      "vo": "اشترك وشغّل الجرس، عشان الخيال ما يقفش."
+    }
+  ],
+  "chapter_names": ["الرسالة الغامضة", "الوقت المستحيل", "الشقة المقفولة", "من واقف جنب السرير؟"],
+  "keywords": ["قصص غامضة", "دراما مصرية", "مسلسل قصير", "أسرار لا تنتهي", "ذكاء اصطناعي", "قصص رعب", "خيال"],
+  "hashtags": ["قصص_غامضة", "مسلسل_قصير", "دراما_مصرية", "ذكاء_اصطناعي", "أسرار_لا_تنتهي"]
+}

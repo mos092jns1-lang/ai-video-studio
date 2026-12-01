@@ -11,7 +11,10 @@ scenes/*
 !scenes/.gitkeep
 assets/characters/*
 !assets/characters/.gitkeep
+assets/ep_imgs/*
+assets/fonts/*.ttf
 assets/music/bg.mp3
+assets/music/bgm_dark.wav
 
 # بيانات تشغيلية متغيرة
 data/scene_budget.json
