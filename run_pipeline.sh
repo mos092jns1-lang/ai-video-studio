@@ -2,6 +2,9 @@
 # run_pipeline.sh — منظّم خطوات يوم العمل (جدول متناوب: شورتس ×2 ثم حلقة طويلة)
 # يوم شورتس:  bash run_pipeline.sh s01 short [slot1|slot2]
 # يوم طويل:   bash run_pipeline.sh ep01 long
+#
+# إذا لم توجد مشاهد محمّلة يدوياً في scenes/$EP/ يوم الشورتس، يتحول تلقائياً
+# إلى المسار المحلي الكامل (وحدة 08: صور AI + صوت مصري + موسيقى + مونتاج).
 set -e
 
 EP="${1:-ep01}"
@@ -15,6 +18,34 @@ if [ "$DAYTYPE" = "short" ]; then
   python modules/02_budget.py --type short
 else
   python modules/02_budget.py --type long
+fi
+
+if [ "$DAYTYPE" = "short" ]; then
+  SCENE_COUNT=$(ls scenes/"$EP"/scene_*.mp4 2>/dev/null | wc -l || true)
+  SCENE_COUNT=${SCENE_COUNT:-0}
+  if [ "$SCENE_COUNT" -eq 0 ]; then
+    echo
+    echo "=================================================="
+    echo "المسار المحلي الكامل — وحدة 08 (بدون أي موقع توليد خارجي)"
+    echo "=================================================="
+    python modules/08_produce_short.py --ep "$EP"
+    python modules/06_seo_pack.py --ep "$EP"
+    TITLE=$(python -c "import json;print(json.load(open('data/episodes/${EP}.json',encoding='utf-8')).get('title_hint','خيال'))")
+    if [ -f "assets/ep_imgs/${EP}/bg_04.png" ]; then
+      python modules/05_thumbnail.py --ep "$EP" --title "$TITLE" \
+        --bg "assets/ep_imgs/${EP}/bg_04.png" \
+        --out "output/${EP}_thumb1.png" --vertical || true
+    fi
+    echo
+    echo "=================================================="
+    echo "خطوة أخيرة: الرفع والجدولة وفق الجدول المتناوب (توقيت القاهرة)"
+    echo "=================================================="
+    if [ -z "$SLOT" ]; then SLOT="1"; fi
+    python modules/07_upload_youtube.py --ep "$EP" --type short --slot "$SLOT"
+    echo "انتهى — لا تنسَ إفصاح المحتوى الاصطناعي في Studio، ثم التحليل بعد ساعة:"
+    echo "  python modules/01_analyze_channel.py"
+    exit 0
+  fi
 fi
 
 echo

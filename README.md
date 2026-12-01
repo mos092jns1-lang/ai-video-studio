@@ -42,9 +42,10 @@ ai_video_studio/
 │   ├── 02_budget.py            # حاسبة المشاهد (--type short | long)
 │   ├── 03_oauth_setup.py       # ربط القناة بالـ API — مرة واحدة
 │   ├── 04_merge_scenes.py      # الدمج والمونتاج (--vertical للشورتس)
-│   ├── 05_thumbnail.py         # توليد الصور المصغرة العربية
-│   ├── 06_seo_pack.py          # العنوان والوصف والفصول والوسوم
-│   └── 07_upload_youtube.py    # الرفع والجدولة (شورتس بفتحتين / طويل)
+│   ├── 05_thumbnail.py         # توليد الصور المصغرة العربية (--vertical للشورتس)
+│   ├── 06_seo_pack.py          # العنوان والوصف والفصول والوسوم (حلقات وشورتس)
+│   ├── 07_upload_youtube.py    # الرفع والجدولة (شورتس بفتحتين / طويل)
+│   └── 08_produce_short.py    # الإنتاج المحلي الكامل: صور AI + صوت مصري + موسيقى + مونتاج
 ├── prompts/                    # مطالبات كتابة الحلقة والشخصية والمشاهد
 ├── data/episodes/              # خطط الحلقات + حزم SEO
 ├── scenes/                     # مقاطع المشاهد المحملة من المواقع
@@ -77,7 +78,7 @@ pip install -r requirements.txt
 1. ملف `client_secret.json` موجود بالفعل في جذر المشروع (لا ترفعه لأي مستودع).
 2. في Google Cloud Console بمشروع youtube-516401:
    - فعّل **YouTube Data API v3** من APIs & Services.
-   - من OAuth consent screen اختر External واملأ الحقول الأساسية.
+   - من OAuth consent screen اخترExternal واملأ الحقول الأساسية.
    - في Test users أضف بريد حساب القناة.
 3. ثم من جهازك:
 ```bash
@@ -88,12 +89,33 @@ python modules/03_oauth_setup.py
    (إدارة الفيديوهات + إدارة حساب يوتيوب) واضغط Continue. يُحفظ التوكن محلياً
    في token.json ولا يغادر جهازك أبداً.
 
-### 3) الموسيقى
+### 3) الموسيقى والخطوط
 
-ضع ملف موسيقى خلفية ملكية حرة واحد باسم `assets/music/bg.mp3` (المكتبة المجانية
-في YouTube Studio Audio Library خيار ممتاز).
+- الموسيقى: وحدة الإنتاج المحلي تولّد موسيقى توتر أصلية تلقائياً (`assets/music/bgm_dark.wav`).
+  ويمكن استبدالها بأي مقطع حر باسم `assets/music/bg.mp3` (انظر assets/music/README.md).
+- الخط: خط الهوية Tajawal يُنزَّل تلقائياً عند أول تشغيل لوحدة 08 (راجع assets/fonts/README.md).
 
 ## الاستخدام اليومي (الجدول المتناوب)
+
+### المسار المحلي الكامل (الأسرع — لا يحتاج أي موقع توليد خارجي)
+
+```bash
+# يوم شورتس: إنتاج شورت كامل من ملف بياناته (صور AI + صوت مصري + موسيقى + مونتاج)
+python modules/08_produce_short.py --ep s01
+python modules/06_seo_pack.py --ep s01
+python modules/05_thumbnail.py --ep s01 --title "مين اللي صوّرني؟!" \
+    --bg assets/ep_imgs/s01/bg_04.png --out output/s01_thumb1.png --vertical
+python modules/07_upload_youtube.py --ep s01 --type short --now
+
+# إعادة استخدام ما سبق توليده (صور/صوت/إطارات) بعد تعديل النصوص فقط:
+python modules/08_produce_short.py --ep s02 --skip-images
+```
+
+ملفات بيانات الشورتس: `data/episodes/s01.json` و`data/episodes/s02.json` — كل مشهد فيه:
+مطالبة الصورة (bg_prompt)، التسمية التوضيحية (caption)، والتعليق الصوتي بالعامية
+المصرية (vo) بصوت ar-EG-ShakirNeural من edge-tts.
+
+### المسار اليدوي عبر مواقع التوليد المجانية (حصة القاعدة صفر)
 
 ```bash
 # يوم شورتس (الفتحة الأولى 13:00):
