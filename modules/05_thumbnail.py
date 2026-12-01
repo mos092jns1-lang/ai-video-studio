@@ -19,13 +19,19 @@ from bidi.algorithm import get_display
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
+_ROOT = Path(__file__).resolve().parent.parent
 FONT_CANDIDATES = [
+    str(_ROOT / "assets" / "fonts" / "Tajawal-ExtraBold.ttf"),
+    str(_ROOT / "assets" / "fonts" / "Tajawal-Bold.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "C:/Windows/Fonts/arialbd.ttf",
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
 ]
+
+# لون شريط الهوية السماوي (#6CDEEB) — BRANDING.md
+BRAND_CYAN = (108, 222, 235, 255)
 
 
 def find_font(size):
@@ -84,9 +90,12 @@ def main():
     ap.add_argument("--bg", required=True, help="صورة إطار من الحلقة")
     ap.add_argument("--out", required=True)
     ap.add_argument("--font", default=None, help="مسار خط عربي بديل")
+    ap.add_argument("--vertical", action="store_true",
+                    help="مصغرة عمودية 1080×1920 للشورتس")
     args = ap.parse_args()
 
-    W, H = 1280, 720
+    W, H = (1080, 1920) if args.vertical else (1280, 720)
+    base_size = 108 if args.vertical else 96
     bg = Image.open(args.bg).convert("RGB")
     img = fit_cover(bg, W, H)
 
@@ -99,7 +108,7 @@ def main():
     tk = text_kwargs()
 
     # اختيار حجم الخط بحيث يناسب العرض
-    size = 96
+    size = base_size
     font = (ImageFont.truetype(args.font, size) if args.font else find_font(size))
     while d.textlength(text, font=font, **tk) > W - 140 and size > 44:
         size -= 6
@@ -112,7 +121,7 @@ def main():
            stroke_width=8, stroke_fill=(10, 10, 10, 255), **tk)
 
     # شريط لون سفلي صغير كلمسة هوية
-    d.rectangle([0, H - 14, W, H], fill=(27, 107, 122, 255))
+    d.rectangle([0, H - 14, W, H], fill=BRAND_CYAN)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
