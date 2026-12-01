@@ -49,42 +49,74 @@ def main():
     chapters = ep.get("chapter_names", [])
     keywords = ep.get("keywords", [])
     hashtags = ep.get("hashtags", [])
+    kind = ep.get("kind", "long")
+    title_hint = ep.get("title_hint", "")
 
-    # 1) ثلاثة عناوين مرشحة (كل منها <= 60 حرفاً)
-    t1 = ("%s — الحلقة %d: %s" % (series, num, (logline or "")[:38])).strip()[:60]
-    t2 = ("%s | الحلقة %d: %s" % (series, num, (hook or "")[:32])).strip()[:60]
-    t3 = ("ماذا حدث في %s؟ الحلقة %d كاملة" % (series, num)).strip()[:60]
-    titles = [t1, t2, t3]
+    if kind == "short":
+        # شورتس: عناوين قصيرة مبنية على الخطاف — بدون «الحلقة رقم»
+        t1 = (hook or logline)[:60]
+        t2 = ("%s | %s" % (title_hint or series, (hook or logline)[:38]))[:60]
+        t3 = ("%s — %s" % ((hook or logline)[:34], series))[:60]
+        titles = [t1, t2, t3]
+        tags_line = " ".join("#" + h.replace(" ", "_") for h in hashtags)
+        description = "\n".join([
+            hook or logline,
+            "",
+            logline,
+            "",
+            "من مسلسل «%s» — دراما غامضة متولدة بالكامل بالذكاء الاصطناعي بالعامية المصرية." % series,
+            "الحلقة الكاملة على القناة… اشترك وشغّل الجرس عشان الخيال ما يقفش.",
+            "",
+            "كلمات: " + "، ".join(keywords),
+            tags_line,
+            "#Shorts",
+        ]).strip()
+    else:
+        # 1) ثلاثة عناوين مرشحة (كل منها <= 60 حرفاً)
+        t1 = ("%s — الحلقة %d: %s" % (series, num, (logline or "")[:38])).strip()[:60]
+        t2 = ("%s | الحلقة %d: %s" % (series, num, (hook or "")[:32])).strip()[:60]
+        t3 = ("ماذا حدث في %s؟ الحلقة %d كاملة" % (series, num)).strip()[:60]
+        titles = [t1, t2, t3]
 
-    # 2) الفصول الزمنية من مدد المشاهد الفعلية
-    lines = ["\nالفصول:"]
-    t = 0.0
-    for i, d in enumerate(durations):
-        name = chapters[i] if i < len(chapters) else ("المشهد %d" % (i + 1))
-        lines.append("%s — %s" % (fmt_time(t), name))
-        t += d
-    chapters_block = "\n".join(lines)
+    # 2) الفصول الزمنية من مدد المشاهد الفعلية (للحلقات الطويلة فقط)
+    if kind == "short":
+        chapters_block = ""
+    else:
+        lines = ["\nالفصول:"]
+        t = 0.0
+        for i, d in enumerate(durations):
+            name = chapters[i] if i < len(chapters) else ("المشهد %d" % (i + 1))
+            lines.append("%s — %s" % (fmt_time(t), name))
+            t += d
+        chapters_block = "\n".join(lines)
 
     # 3) الوصف الكامل
-    tags_line = " ".join("#" + h.replace(" ", "_") for h in hashtags)
-    description = "\n".join([
-        hook or logline,
-        "",
-        logline,
-        "",
-        "في هذه الحلقة نكمل أحداث %s بشخصيات ثابتة وإخراج سينمائي بالذكاء الاصطناعي." % series,
-        chapters_block,
-        "",
-        "اشترك في القناة وفعّل الجرس لتصلك الحلقة الجديدة يومياً الساعة 6 مساءً.",
-        "اكتب في التعليقات: ماذا تتوقع أن يحدث في الحلقة القادمة؟",
-        "",
-        "كلمات: " + "، ".join(keywords),
-        tags_line,
-    ]).strip()
+    if kind == "short":
+        base_tags = keywords + [series, title_hint,
+                                "شورتس عربية", "Shorts", "دراما قصيرة",
+                                "قصص عربية", "ذكاء اصطناعي"]
+    else:
+        base_tags = keywords + [series, "%s الحلقة %d" % (series, num),
+                                "قصص عربية", "ذكاء اصطناعي", "فيديوهات AI"]
+    tags_line_all = " ".join("#" + h.replace(" ", "_") for h in hashtags)
+    if kind != "short":
+        description = "\n".join([
+            hook or logline,
+            "",
+            logline,
+            "",
+            "في هذه الحلقة نكمل أحداث %s بشخصيات ثابتة وإخراج سينمائي بالذكاء الاصطناعي." % series,
+            chapters_block,
+            "",
+            "اشترك في القناة وفعّل الجرس لتصلك الحلقة الجديدة يومياً الساعة 6 مساءً.",
+            "اكتب في التعليقات: ماذا تتوقع أن يحدث في الحلقة القادمة؟",
+            "",
+            "كلمات: " + "، ".join(keywords),
+            tags_line_all,
+        ]).strip()
 
     # 4) الوسوم ضمن حد يوتيوب 500 حرف
-    base_tags = keywords + [series, "%s الحلقة %d" % (series, num),
-                            "قصص عربية", "ذكاء اصطناعي", "فيديوهات AI"]
+    base_tags = list(dict.fromkeys([t for t in base_tags if t and t.strip()]))
     seen, tags = set(), []
     for t in base_tags:
         t = t.strip()
@@ -101,12 +133,13 @@ def main():
 
     seo = {
         "episode": args.ep,
+        "kind": kind,
         "titles": titles,
         "final_title": titles[0],
         "description": description,
         "tags_string": tags_str,
         "tags_count_chars": len(tags_str),
-        "thumbnail_titles": [(hook or logline)[:14], series[:14], "النهاية الصادمة"][:3],
+        "thumbnail_titles": [((hook or logline)[:14] if kind == "short" else (hook or logline)[:14]), series[:14], "النهاية الصادمة"][:3],
     }
 
     out = root / "data" / "episodes" / ("%s_seo.json" % args.ep)
