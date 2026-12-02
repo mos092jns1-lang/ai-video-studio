@@ -1,0 +1,25 @@
+{
+  "name": "remotion-studio-longform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "محرك فيديوهات يومية 5 دقائق 16:9 — صوت مصري + Remotion + Lottie",
+  "scripts": {
+    "render": "remotion render src/Root.tsx Longform out/episode.mp4",
+    "studio": "remotion studio src/Root.tsx"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.290",
+    "@remotion/cli": "4.0.290",
+    "@remotion/lottie": "4.0.290",
+    "@remotion/media-utils": "^4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "lottie-web": "5.12.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

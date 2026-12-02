@@ -1,17 +1,19 @@
 # ai-video-studio — استوديو الحركة الكاملة ونشر يوتيوب الآلي
 
 نظام متكامل ومجاني بالكامل لإنتاج **فيديوهات بحركة حقيقية كاملة (Full Motion)** بالذكاء
-الاصطناعي والبرمجة — لا صور ثابتة مجمّعة أبداً — ثم نشرها على يوتيوب **بجدول متناوب**
-عبر YouTube Data API الرسمية، بلهجة مصرية وتوقيتات كلمات من محرك الصوت نفسه.
+الاصطناعي والبرمجة — لا صور ثابتة مجمّعة أبداً — ثم نشرها على يوتيوب **بفيديو يومي واحد 4.5–6 دقائق**
+عبر YouTube Data API الرسمية، بلهجة مصرية (صوت ar-EG-ShakirNeural) وتوقيتات كلمات من محرك الصوت نفسه.
 
-> **القاعدة الجديدة:** كل حلقة تُرندر بمحرك حركة حقيقي يُختار تلقائياً حسب نوعها.
+> **تحديث 2026-12-02:** أُلغي نظام التناوب (شورتس ↔ طويل) نهائياً.
+> النظام الحالي: فيديو يومي واحد بمحرك **Remotion Longform** —
+> دليل الإنتاج المرجعي الأعلى سلطة: **prompts/SKILL_LONGFORM_ENGINE.md**
 > الدليل المعماري الكامل وتنفيذ دليل الـ50 أداة: **FULLMOTION.md**
 
-## محركات الحركة الأربعة (+ الخامس للمقدمات)
+## محركات الحركة الإضافية (للتنوع عند الحاجة)
 
 | المحرك | لماذا | التشغيل |
 |---|---|---|
-| **fullmotion-2d** (افتراضي) | ستيك مان/وايت بورد/تايبوغرافي عربي — بدون GPU | `python fullmotion/scene_<ep>.py` |
+| **fullmotion-2d** | ستيك مان/وايت بورد/تايبوغرافي عربي — بدون GPU | `python fullmotion/scene_<ep>.py` |
 | **manim** | شروحات وإحصاءات بدقة | `manim -qh ...` |
 | **blender** | كرتون 3D وكاميرات مدارية | `blender -b -P blender/pyramid_scene.py` |
 | **comfyui-colab** | لقطات واقعية (Wan 2.2 / LTX-Video) | `colab/generate_realistic_colab.py` على Colab T4 |
@@ -19,53 +21,54 @@
 
 القرار تلقائي: `python router.py data/episodes/ep01_week1.json`
 
-## الجدول المتناوب الرسمي (توقيت القاهرة)
+## المحرك الرئيسي: Remotion Longform (فيديو يومي 5 دقائق)
 
-| اليوم | ما يُنشر | الأوقات |
+| المكوّن | الدور |
+|---|---|
+| **edge-tts** (ar-EG-ShakirNeural +10%) | تعليق صوتي مصري + قياس مدة كل جملة بالمللي ثانية |
+| **Remotion 4** (1920×1080 @30fps) | رندر 16–20 مشهداً × 15–20ث بفيزياء Spring |
+| شخصية SVG متعددة الطبقات | رأس/عيون/فم/ذراعان — مزامنة شفاه مع الصوت الفعلي |
+| 8 خلفيات بصرية متغيرة | صحراء ليلية/حائط هيروغليفي/مقبرة/نيل/خريطة نجوم/بردية/بناء/معبد |
+| انتقالات سينمائية + SFX | slide/crossfade/zoom (بلا وميض أبيض) + pop/whoosh/ding + موسيقى 0.08 |
+
+المحركات القديمة (fullmotion-2d/manim/blender/colab) تبقى متاحة للتنوع عبر `router.py`.
+
+## جدول النشر الرسمي (توقيت القاهرة) — نظام فيديو يومي واحد
+
+| اليوم | ما يُنشر | الوقت |
 |---|---|---|
-| أ | شورتس × 2 عمودي (حتى 60ث) | 13:00 ثم 20:30 |
-| ب | حلقة طويلة ~5 دقائق | 18:00 |
-| ج | شورتس × 2 | 13:00 ثم 20:30 |
-| ... | يتكرر | |
+| كل يوم | حلقة طويلة 4.5–6 دقائق (16:9 أفقي 1080p) | 18:00 |
 
-خطة الأسبوع الأول الجاهزة (11 حلقة: 8 شورتس + 3 طويلة، بمواضيع وأوقات نشر):
-`data/episodes/ep01_week1.json` — أول حلقة فيها (EP01-S01) **منتهية فعلياً**.
+خطة الأسبوع الأول الجاهزة (7 حلقات يومية 5 دقائق، بمواضيع وأوقات نشر):
+`data/episodes/ep01_week1.json` — تشغيل تجريبي مؤكد للمحرك الجديد:
+`remotion_studio/example_script.json` → `download/longform_engine_test.mp4`
 
 ## هيكل المشروع
 
 ```
 ai_video_studio/
-├── fullmotion/                 # المحرك الافتراضي: حركة 2D حقيقية إطاراً بإطار
-│   ├── engine.py               # كاميرا/جزيئات/كاريوكي/كتابة يدوية/رندر 30fps
-│   ├── stickman.py             # هيكل عظمي كامل + مزامنة فم ورمش
-│   ├── audio_vo.py             # صوت مصري (edge-tts) بتوقيتات كلمات + موسيقى حجاز مولدة
-│   ├── scene_ep01_s01.py       # أول شورت منتج (نمط قابل للنسخ لأي حلقة جديدة)
-│   └── manim_demo.py           # اختبار Manim العربي (رندر ناجح)
-├── blender/pyramid_scene.py    # مشهد 3D: هرم + كاميرا مدارية (محلي/Colab)
+├── fullmotion/                 # حركة 2D حقيقية إطاراً بإطار (محرك إضافي)
+├── remotion_studio/            # المحرك الرئيسي: فيديو يومي 5 دقائق 16:9
+│   ├── generate_voice.py        # صوت مصري ShakirNeural + manifest بالمدة الدقيقة
+│   ├── make_sfx.py              # توليد المؤثرات الصوتية الخمسة محلياً
+│   ├── src/                     # مكونات Remotion (خلفيات/شخصية/عناوين/مشاهد)
+│   └── public/sfx|audio|fonts   # الأصول الصوتية والخط العربي
+├── blender/pyramid_scene.py    # مشهد 3D (محلي/Colab)
 ├── colab/generate_realistic_colab.py  # Wan 2.2 / LTX-Video على Colab مجاناً
-├── skills/                     # ملفات مهارات المحركات الخمسة (متى/كيف لكل محرك)
 ├── router.py                   # اختيار المحرك تلقائياً لكل حلقة
-├── data/episodes/ep01_week1.json     # خطة الأسبوع الأول المتناوبة
-├── FULLMOTION.md               # الدليل المعماري: تنفيذ دليل الـ50 أداة
-├── config.yaml / BRANDING.md / OPERATING_PROTOCOL.md / CONTENT_STRATEGY.md
-├── modules/
-│   ├── 01_analyze_channel.py   # فحص القناة وتقرير الأداء بعد النشر
-│   ├── 02_budget.py            # حاسبة المشاهد
-│   ├── 03_oauth_setup.py       # ربط القناة بالـ API — مرة واحدة
-│   ├── 04_merge_scenes.py      # دمج مقاطع Colab/الوحدات ومونتاجها
-│   ├── 05_thumbnail.py         # الصور المصغرة العربية
-│   ├── 06_seo_pack.py          # العنوان/الوصف/الفصول/الوسوم
-│   ├── 07_upload_youtube.py     # الرفع والجدولة (شورت بفتحتين / طويل publishAt)
-│   └── 08_produce_short.py     # (مسار قديم — صور ثابتة — احتياطي فقط)
-├── prompts/  scenes/  assets/  output/  tools/
+├── data/episodes/ep01_week1.json     # خطة الأسبوع: 7 حلقات يومية 5 دقائق
+├── FULLMOTION.md / config.yaml / BRANDING.md / OPERATING_PROTOCOL.md / CONTENT_STRATEGY.md
+└── modules/ (تحليل/ميزانية/OAuth/دمج/مصغرات/SEO/رفع يوتيوب)
 ```
 
 ## التثبيت
 
 ```bash
 pip install -r requirements.txt        # + ffmpeg
-# المحرك الافتراضي يعمل فوراً؛ Manim: pip install manim
-# Blender: ثبّته من blender.org (أو Colab GPU)؛ الواقعي: Colab فقط
+# Remotion Longform (المحرك الرئيسي):
+cd remotion_studio && npm install      # Node.js 18+ ثم الرندر يعمل فوراً
+python3 make_sfx.py                    # توليد المؤثرات (مرة واحدة)
+bash fetch_fonts.sh                    # الخط العربي Cairo (مرة واحدة)
 ```
 
 ## الإعداد — ثلاث خطوات مرة واحدة
@@ -79,28 +82,31 @@ python modules/03_oauth_setup.py   # يفتح نافذة موافقة Google و�
 ```
 (يفترض تفعيل YouTube Data API v3 وإضافة بريد القناة في Test users — التفاصيل أدناه.)
 
-### 3) الخطوط
-Almarai + Amiri موجودة في `assets/fonts/` — يعمل المحرك بها مباشرة.
+### 3) الخطوط والمؤثرات
+Cairo عبر `fetch_fonts.sh` — والمؤثرات عبر `make_sfx.py` (كلاهما يعمل تلقائياً).
 
-## الاستخدام اليومي
+## الاستخدام اليومي — فيديو واحد كل يوم
 
 ```bash
-# وشوف حلقة اليوم وأمر تشغيلها:
+# 1) وشوف حلقة اليوم وأمر تشغيلها:
 python router.py data/episodes/ep01_week1.json
 
-# إنتاج شورت ستيك مان (المسار الأساسي):
-cd fullmotion
-cp scene_ep01_s01.py scene_s02.py   # عدّل LINES والمشاهد
-python audio_vo.py                  # صوت مصري + توقيتات كلمات + موسيقى
-python scene_s02.py                  # رندر الحركة الكاملة 1080×1920
-cd ..
-python modules/06_seo_pack.py --ep s02
-python modules/05_thumbnail.py --ep s02 --vertical
-python modules/07_upload_youtube.py --ep s02 --type short   # أو بجدولة publishAt
+# 2) سكربت الحلقة: 16-20 مشهداً وفق prompts/SKILL_LONGFORM_ENGINE.md
+#    (نموذج جاهز: remotion_studio/example_script.json)
 
-# حلقة 3D: blender -b -P blender/pyramid_scene.py ثم الدمج مع mix.m4a
-# مشاهد واقعية: colab/generate_realistic_colab.py على Colab ثم modules/04_merge_scenes.py
-# تقرير الأداء: YT_API_KEY="..." python modules/01_analyze_channel.py --handle "@KhayalAI"
+# 3) صوت مصري + جدول زمني دقيق + رندر 1080p أفقي:
+cd remotion_studio
+python3 generate_voice.py ../data/episodes/l01_script.json
+npx remotion render src/Root.tsx Longform out/l01.mp4
+
+# 4) مصغرة + SEO + رفع مجدول 18:00 بتوقيت القاهرة:
+cd ..
+python modules/05_thumbnail.py --ep l01
+python modules/06_seo_pack.py --ep l01
+python modules/07_upload_youtube.py --ep l01 --type long --slot daily
+
+# تقارير الأداء: YT_API_KEY="..." python modules/01_analyze_channel.py --handle "@KhayalAI"
+# (المحركات القديمة 3D/واقعي عبر blender/ وcolab/ كما في FULLMOTION.md)
 ```
 
 ## رفع الحزمة إلى GitHub
@@ -112,7 +118,7 @@ python modules/07_upload_youtube.py --ep s02 --type short   # أو بجدولة 
 > Google Cloud Console (OAuth Client → Rotate). التحقق الرسمي (بريك الـ100 مستخدم)
 > يُطلب من Google عندما تكبر القناة.
 
-## المبدأ الذهبي (القاعدة صفر) — للفروع الواقعية عبر مواقع التوليد
+## المبدأ الذهبي (القاعدة صفر)
 
-قبل أي سكربت مشاهد واقعية على مواقع التوليد المجانية: شغّل `modules/02_budget.py`
-(240 ثانية/يوم ≈ 16 مشهداً). المحركات المحلية (fullmotion/blender/manim) **بلا حدود**.
+المكدس الجديد كله مجاني وغير محدود: edge-tts (صوت) + Remotion (رندر محلي) + SFX مولدة.
+حدود مواقع التوليد المجانية (snapgen/flow/vids) أُلغيت مع نظام التناوب — راجع FULLMOTION.md للفروع الواقعية فقط.
