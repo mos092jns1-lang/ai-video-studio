@@ -12,6 +12,12 @@ import argparse, json, sys, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 ENGINES = {
+    "remotion-longform": {
+        "name": "Remotion Longform (فيديو يومي 5 دقائق 16:9 — صوت ShakirNeural + مشاهد متعددة + SFX)",
+        "run": ("cd remotion_studio && python3 generate_voice.py ../data/episodes/<EP>_script.json "
+                "&& npx remotion render src/Root.tsx Longform out/<EP>.mp4"),
+        "needs": "Node.js + Chrome Headless (ينزل تلقائياً) + edge-tts",
+    },
     "fullmotion-2d": {
         "name": "FullMotion 2D (ستيك مان/وايت بورد/تايبوغرافي عربي)",
         "run": "cd fullmotion && python audio_vo.py && python scene_<EP>.py",
@@ -40,8 +46,10 @@ ENGINES = {
     },
 }
 
-# قاعدة القرار: نوع الحلقة → المحرك (كما في الدليل المعماري)
+# قاعدة القرار: نوع الحلقة → المحرك
+# تحديث 2026-12-02: كل الحلقات اليومية (5 دقائق) تعمل بمحرك Remotion Longform
 TYPE2ENGINE = {
+    "longform": "remotion-longform",
     "stickman": "fullmotion-2d",
     "whiteboard": "fullmotion-2d",
     "toon2d": "fullmotion-2d",
@@ -54,12 +62,12 @@ TYPE2ENGINE = {
     "scifi_drama": "comfyui-colab",
     "brand_intro": "remotion",
 }
-DEFAULT_BY_FORMAT = {"short": "stickman", "long": "whiteboard"}
+DEFAULT_BY_FORMAT = {"short": "stickman", "long": "longform"}
 
 POST = [
+    "python modules/05_thumbnail.py --ep <EP>",
     "python modules/06_seo_pack.py --ep <EP>",
-    "python modules/05_thumbnail.py --ep <EP> --vertical",
-    "python modules/07_upload_youtube.py --ep <EP> --type <FMT>",
+    "python modules/07_upload_youtube.py --ep <EP> --type long --slot daily",
 ]
 
 def route(ep):
