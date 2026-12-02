@@ -1,0 +1,38 @@
+[
+  {
+    "scene_id": 1,
+    "visual_theme": "desert_night_pyramids",
+    "camera_motion": "slow_zoom_in",
+    "transition_in": "crossfade",
+    "character_action": "explaining_excited",
+    "segments": [
+      {
+        "display_text": "كل اللي تعرفه عن الأهرامات ممكن يكون غلط!",
+        "tts_phonetic_text": "كُلّ اللّي تَعْرَفُه عَن الأَهْرَامَات مُمْكِن يِكُون غَلَط!",
+        "visual_element": "pyramid_highlight_cross",
+        "sfx": "whoosh.mp3"
+      },
+      {
+        "display_text": "عشان كده خليني أقولك على الحقيقة!",
+        "tts_phonetic_text": "عَشَان كِدَه خَلِّينِي أُقُولِّك عَلَى الحَقِيقَة!",
+        "visual_element": "question_mark",
+        "sfx": "pop.mp3"
+      }
+    ]
+  },
+  {
+    "scene_id": 2,
+    "visual_theme": "hieroglyph_wall",
+    "camera_motion": "pan_right",
+    "transition_in": "slide_left",
+    "character_action": "pointing",
+    "segments": [
+      {
+        "display_text": "الفراعنة غسلوا سنانهم قبل العالم كله!",
+        "tts_phonetic_text": "الفَرَاعِنَة غَسِلُوا سِنَانِهُم قَبِل العَالَم كُلِّه!",
+        "visual_element": "number:5000",
+        "sfx": "ding.mp3"
+      }
+    ]
+  }
+]
