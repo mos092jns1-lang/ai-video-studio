@@ -1,58 +1,54 @@
 # ============================================================
 # إعدادات نظام ai-video-studio — هذا الملف الوحيد الذي تعدله
 # ============================================================
+# تحديث 2026-12-02: إلغاء نظام التناوب (شورتس ↔ طويل) نهائياً.
+# النظام الجديد: فيديو واحد يومياً مدته 4.5 إلى 6 دقائق أفقي 16:9.
 
 video:
-  long_duration_seconds: 300       # الفيديو الطويل: 5 دقائق (كما اختار صاحب القناة)
-  short_max_seconds: 45            # الشورتس الواحد: حتى 45 ثانية (2 شورتس في يوم الشورتس)
-  scene_duration_seconds: 15       # مدة المشهد الواحد (15 توليد مباشر / 10 مع التمديد)
+  duration_target_seconds: 300      # الهدف 5 دقائق (النطاق المقبول 270-360 ثانية)
+  duration_min_seconds: 270         # 4.5 دقيقة — أقل مدة مقبولة
+  duration_max_seconds: 360         # 6 دقائق — أقصى مدة مقبولة
+  scenes_count_min: 16              # 16 إلى 20 مشهداً لكل فيديو
+  scenes_count_max: 20
+  scene_duration_seconds: [15, 20]   # مدة المشهد الواحد من 15 إلى 20 ثانية
   fps: 30
-  width: 1920
+  width: 1920                       # أفقي 16:9 — لا عمودي بعد اليوم
   height: 1080
-  short_width: 1080                # الشورتس يُصدر عمودياً 1080×1920
-  short_height: 1920
   codec: "libx264"
 
+voice:
+  engine: "edge-tts"                # صوت مصري مجاني بدون مفاتيح API
+  voice: "ar-EG-ShakirNeural"       # الرجالي الحيوي (النسائي الهادئ: ar-EG-SalmaNeural)
+  rate: "+10%"
+  pitch: "+2Hz"
+  # قاعدة صارمة: فصل display_text (شاشة) عن tts_phonetic_text (نطق مشكّل مصري)
+  # مثال: "عشان" تُنطق "عَشَان" — وليس "عُشَيْن"
+
 publish:
-  # جدول النشر المتناوب الذي اختاره صاحب القناة:
-  #   اليوم أ (يوم شورتس): 2 شورتس في وقتين مختلفين
-  #   اليوم ب (يوم طويل):  فيديو طويل 5 دقائق
-  #   ثم يتكرر: شورتس، طويل، شورتس، طويل ...
-  cadence: "alternating"
-  shorts_times: ["13:00", "20:30"] # وقتا الشورتس بتوقيت القاهرة (وقتان متباعدان)
-  long_time: "18:00"               # وقت الفيديو الطويل بتوقيت القاهرة (ذروة التفاعل العربي)
+  # نظام النشر اليومي: فيديو واحد يومياً في وقت ذروة التفاعل العربي
+  cadence: "daily_long"
+  daily_time: "18:00"               # يومياً 18:00 بتوقيت القاهرة (ذروة المساء)
   timezone: "Africa/Cairo"
-  category_id: 24                  # 24 = ترفيه
+  category_id: 24                   # 24 = ترفيه
   language: "ar"
   made_for_kids: false
 
+# الأدوات الجديدة كلها مجانية 100% بدون مفاتيح API أو اشتراكات:
+#   edge-tts        — التعليق الصوتي المصري (شبكة مايكروسوفت المجانية)
+#   Remotion        — محرك الأنيميشن والمونتاج البرمجي (Node.js محلي)
+#   Lottie/SVG      — شخصيات وأيقونات متحركة بطبقات مستقلة
+#   SFX محلية       — public/sfx/ (pop/whoosh/ding/scribble/bg_music)
 budget:
-  # حدود الاستخدام المجاني اليومي لكل حساب، كما وردت في الفيديو المرجعي
-  # عدّل الأرقام حسب ما تلاحظه فعلياً في حساباتك
-  sites:
-    snapgen:
-      clip_seconds: 15
-      free_clips_per_day: 10       # نماذج 0 كريديت — حتى 10 فيديوهات يومياً
-    flow:
-      clip_seconds: 10             # مقاطع التمديد 10 ثوانٍ
-      free_clips_per_day: 4        # من 3 إلى 5 مقاطع — متوسط 4
-    vids:
-      clip_seconds: 10
-      extra_seconds_per_day: 50    # ما يعادل 4 إلى 6 مقاطع قصيرة
-  accounts_per_site: 1             # ارفعها إذا كان لديك أكثر من حساب
-
-  # خطة الجيل على جدول متناوب (يومان = دورة كاملة):
-  #   متاح لكل يومين: 480 ثانية — المطلوب لكل دورة:
-  #     حلقة طويلة 300ث + شورتسين 90ث = 390 ثانية → فيه هامش أمان 90 ثانية.
-  #   يوم الشورتس:   90ث للشورتسين + 150ث (نصف الحلقة الطويلة القادمة)
-  #   يوم الطويل:    150ث (باقي الحلقة) + 90ث لشورتسي الغد
-  cycle:
-    long_episode_seconds: 300
-    shorts_seconds_per_shorts_day: 90
-    long_split_per_day: 150        # نصف الحلقة الطويلة يُولد كل يوم
+  model: "free_unlimited"           # لا حدود يومية — الرندر كله محلي
+  notes: >
+    الحزمة القديمة (snapgen/flow/vids) أُلغيت مع نظام التناوب.
+    المكدس الجديد كله محلي ومجاني: الحد الوحيد هو زمن رندر Remotion.
 
 paths:
-  scenes_dir: "scenes"             # مجلد مشاهد كل حلقة: scenes/ep01/scene_01.mp4
+  remotion_dir: "remotion_studio"   # مشروع Remotion (الرندر + المكونات)
+  sfx_dir: "remotion_studio/public/sfx"
+  audio_dir: "remotion_studio/public/audio"
+  lottie_dir: "remotion_studio/public/lottie"
   characters_dir: "assets/characters"
   music_dir: "assets/music"
   episodes_dir: "data/episodes"

@@ -22,6 +22,10 @@ data/scene_budget.json
 data/*_seo.json
 data/analytics_*.json
 
+# Remotion — نواتج توليد فقط (تُعاد كتابتها آلياً)
+remotion_studio/out/
+remotion_studio/.cache/
+
 # بايثون
 __pycache__/
 *.pyc
