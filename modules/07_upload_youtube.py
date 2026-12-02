@@ -171,11 +171,17 @@ def main():
             request = yt.videos().insert(part="snippet,status", body=body, media_body=media)
 
     vid = response["id"]
-    print("تم الرفع — رقم الفيديو:", vid)
+    print("تم الرفع — رقم الفيديو:", vid, "— الرابط: https://youtu.be/" + vid)
 
     if thumb_path.exists():
-        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(thumb_path))).execute()
-        print("حُفظت الصورة المصغرة:", thumb_path.name)
+        try:
+            yt.thumbnails().set(videoId=vid,
+                                media_body=MediaFileUpload(str(thumb_path))).execute()
+            print("حُفظت الصورة المصغرة:", thumb_path.name)
+        except HttpError as e:
+            # الشورتس تختار إطارها تلقائياً — رفض المصغرة هنا غير حرج
+            print("تنبيه: يوتيوب لم يقبل المصغرة (%s) — الشورتس تختار إطارها تلقائياً"
+                  % str(e)[:120])
     else:
         print("تنبيه: لا توجد مصغرة في", str(thumb_path))
 

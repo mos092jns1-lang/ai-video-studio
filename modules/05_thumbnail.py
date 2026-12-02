@@ -14,8 +14,12 @@
 import argparse
 from pathlib import Path
 
-import arabic_reshaper  # يُستخدم فقط عند غياب raqm (انظر shape_ar)
-from bidi.algorithm import get_display
+try:  # تُستخدمان فقط عند غياب raqm (انظر shape_ar)
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+except ImportError:  # raqm متوفر — لا حاجة إليهما
+    arabic_reshaper = None
+    get_display = None
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
@@ -50,6 +54,8 @@ def shape_ar(text):
     """
     if features.check("raqm"):
         return text  # النص الخام — يُمرر direction="rtl" عند الرسم
+    if arabic_reshaper is None or get_display is None:
+        raise SystemExit("لا يوجد raqm ولا arabic_reshaper — ثبّت أحدهما أولاً")
     return get_display(arabic_reshaper.reshape(text))
 
 

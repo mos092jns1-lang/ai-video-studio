@@ -3,6 +3,7 @@ client_secret.json
 token.json
 *.secret.json
 credentials/
+.oauth_code_verifier.txt
 
 # مخرجات الإنتاج (ثقيلة الحجم)
 output/*
