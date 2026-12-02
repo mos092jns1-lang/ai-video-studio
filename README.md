@@ -1,147 +1,118 @@
-# ai-video-studio — نظام إنتاج ونشر فيديوهات الذكاء الاصطناعي على يوتيوب
+# ai-video-studio — استوديو الحركة الكاملة ونشر يوتيوب الآلي
 
-نظام تشغيل متكامل ومجاني بالكامل لإنتاج **دراما قصيرة متسلسلة بالذكاء الاصطناعي**
-(أقوى نوع عربي قابل للتوليد AI — انظر CONTENT_STRATEGY.md)، ثم دمج المشاهد ومونتاجها
-وتوليد عناوينها وصورها المصغرة، ونشرها على يوتيوب **بجدول متناوب** عبر واجهة
-YouTube Data API الرسمية.
+نظام متكامل ومجاني بالكامل لإنتاج **فيديوهات بحركة حقيقية كاملة (Full Motion)** بالذكاء
+الاصطناعي والبرمجة — لا صور ثابتة مجمّعة أبداً — ثم نشرها على يوتيوب **بجدول متناوب**
+عبر YouTube Data API الرسمية، بلهجة مصرية وتوقيتات كلمات من محرك الصوت نفسه.
+
+> **القاعدة الجديدة:** كل حلقة تُرندر بمحرك حركة حقيقي يُختار تلقائياً حسب نوعها.
+> الدليل المعماري الكامل وتنفيذ دليل الـ50 أداة: **FULLMOTION.md**
+
+## محركات الحركة الأربعة (+ الخامس للمقدمات)
+
+| المحرك | لماذا | التشغيل |
+|---|---|---|
+| **fullmotion-2d** (افتراضي) | ستيك مان/وايت بورد/تايبوغرافي عربي — بدون GPU | `python fullmotion/scene_<ep>.py` |
+| **manim** | شروحات وإحصاءات بدقة | `manim -qh ...` |
+| **blender** | كرتون 3D وكاميرات مدارية | `blender -b -P blender/pyramid_scene.py` |
+| **comfyui-colab** | لقطات واقعية (Wan 2.2 / LTX-Video) | `colab/generate_realistic_colab.py` على Colab T4 |
+| **remotion** | مقدمات وشعارات | `npx remotion render ...` |
+
+القرار تلقائي: `python router.py data/episodes/ep01_week1.json`
 
 ## الجدول المتناوب الرسمي (توقيت القاهرة)
 
 | اليوم | ما يُنشر | الأوقات |
 |---|---|---|
-| أ | شورتس × 2 عمودي (حتى 45ث لكل واحد) | 13:00 ثم 20:30 |
-| ب | حلقة طويلة 5 دقائق | 18:00 |
+| أ | شورتس × 2 عمودي (حتى 60ث) | 13:00 ثم 20:30 |
+| ب | حلقة طويلة ~5 دقائق | 18:00 |
 | ج | شورتس × 2 | 13:00 ثم 20:30 |
-| د | حلقة طويلة 5 دقائق | 18:00 |
 | ... | يتكرر | |
 
-## المبدأ الذهبي (القاعدة صفر)
-
-لا يُكتب أي سكربت قبل تشغيل حاسبة الميزانية. النظام يحسب أولاً إجمالي الثواني المتاحة
-اليوم في مواقع التوليد المجانية (240 ثانية = 16 مشهداً)، ثم يحدد عدد المشاهد المسموح
-به حسب نوع اليوم، وبعدها فقط يُكتب سكربت بعدد مشاهد لا يتجاوز المتاح إطلاقاً.
-
-توزيع كل يوم (240ث):
-- يوم شورتس: 90ث للشورتسين + 150ث (نصف الحلقة الطويلة القادمة)
-- يوم طويل: 150ث (إكمال الحلقة) + 90ث لشورتسي الغد
+خطة الأسبوع الأول الجاهزة (11 حلقة: 8 شورتس + 3 طويلة، بمواضيع وأوقات نشر):
+`data/episodes/ep01_week1.json` — أول حلقة فيها (EP01-S01) **منتهية فعلياً**.
 
 ## هيكل المشروع
 
 ```
 ai_video_studio/
-├── config.yaml                 # كل الإعدادات (المدد، الجدول المتناوب، الحدود)
-├── BRANDING.md                 # هوية القناة الرسمية: الاسم والوصف والألوان وخطوات الإنشاء
-├── OPERATING_PROTOCOL.md       # بروتوكول التشغيل الملزم للنموذج الآلي
-├── CONTENT_STRATEGY.md         # قرار المحتوى المدعوم بأمثلة حقيقية
-├── requirements.txt
-├── run_pipeline.sh             # منظّم خطوات اليوم (طويل أو شورتس)
-├── .gitignore                  # يمنع رفع الأسرار والمخرجات للمستودع
-├── client_secret.json          # محلي فقط — لا يُرفع أبداً (مغطى بـ .gitignore)
+├── fullmotion/                 # المحرك الافتراضي: حركة 2D حقيقية إطاراً بإطار
+│   ├── engine.py               # كاميرا/جزيئات/كاريوكي/كتابة يدوية/رندر 30fps
+│   ├── stickman.py             # هيكل عظمي كامل + مزامنة فم ورمش
+│   ├── audio_vo.py             # صوت مصري (edge-tts) بتوقيتات كلمات + موسيقى حجاز مولدة
+│   ├── scene_ep01_s01.py       # أول شورت منتج (نمط قابل للنسخ لأي حلقة جديدة)
+│   └── manim_demo.py           # اختبار Manim العربي (رندر ناجح)
+├── blender/pyramid_scene.py    # مشهد 3D: هرم + كاميرا مدارية (محلي/Colab)
+├── colab/generate_realistic_colab.py  # Wan 2.2 / LTX-Video على Colab مجاناً
+├── skills/                     # ملفات مهارات المحركات الخمسة (متى/كيف لكل محرك)
+├── router.py                   # اختيار المحرك تلقائياً لكل حلقة
+├── data/episodes/ep01_week1.json     # خطة الأسبوع الأول المتناوبة
+├── FULLMOTION.md               # الدليل المعماري: تنفيذ دليل الـ50 أداة
+├── config.yaml / BRANDING.md / OPERATING_PROTOCOL.md / CONTENT_STRATEGY.md
 ├── modules/
 │   ├── 01_analyze_channel.py   # فحص القناة وتقرير الأداء بعد النشر
-│   ├── 02_budget.py            # حاسبة المشاهد (--type short | long)
+│   ├── 02_budget.py            # حاسبة المشاهد
 │   ├── 03_oauth_setup.py       # ربط القناة بالـ API — مرة واحدة
-│   ├── 04_merge_scenes.py      # الدمج والمونتاج (--vertical للشورتس)
-│   ├── 05_thumbnail.py         # توليد الصور المصغرة العربية (--vertical للشورتس)
-│   ├── 06_seo_pack.py          # العنوان والوصف والفصول والوسوم (حلقات وشورتس)
-│   ├── 07_upload_youtube.py    # الرفع والجدولة (شورتس بفتحتين / طويل)
-│   └── 08_produce_short.py    # الإنتاج المحلي الكامل: صور AI + صوت مصري + موسيقى + مونتاج
-├── prompts/                    # مطالبات كتابة الحلقة والشخصية والمشاهد
-├── data/episodes/              # خطط الحلقات + حزم SEO
-├── scenes/                     # مقاطع المشاهد المحملة من المواقع
-├── assets/                     # الشخصيات المرجعية + الموسيقى
-├── output/                     # الفيديوهات النهائية والمصغرات
-└── tools/
-    └── push_to_github.sh       # رفع الحزمة إلى مستودع GitHub الخاص بك
+│   ├── 04_merge_scenes.py      # دمج مقاطع Colab/الوحدات ومونتاجها
+│   ├── 05_thumbnail.py         # الصور المصغرة العربية
+│   ├── 06_seo_pack.py          # العنوان/الوصف/الفصول/الوسوم
+│   ├── 07_upload_youtube.py     # الرفع والجدولة (شورت بفتحتين / طويل publishAt)
+│   └── 08_produce_short.py     # (مسار قديم — صور ثابتة — احتياطي فقط)
+├── prompts/  scenes/  assets/  output/  tools/
 ```
 
 ## التثبيت
 
 ```bash
-pip install -r requirements.txt
-# تأكد أيضاً من وجود FFmpeg:
-#   Windows: winget install Gyan.FFmpeg   |  Linux: sudo apt install ffmpeg
+pip install -r requirements.txt        # + ffmpeg
+# المحرك الافتراضي يعمل فوراً؛ Manim: pip install manim
+# Blender: ثبّته من blender.org (أو Colab GPU)؛ الواقعي: Colab فقط
 ```
 
-## الإعداد — ثلاث خطوات مرة واحدة فقط
+## الإعداد — ثلاث خطوات مرة واحدة
 
-### 1) إنشاء القناة الجديدة (يدوي — يوتيوب لا يسمح بإنشائها عبر API)
+### 1) القناة (يدوية — يوتيوب لا يسمح بإنشائها عبر API)
+الاسم الرسمي «خيال» `@KhayalAI` — كل الهوية في **BRANDING.md**.
 
-1. سجّل الدخول بحساب Google مخصص للقناة (يُفضّل حساب جديد منفصل).
-2. افتح youtube.com واضغط صورة حسابك ثم "إنشاء قناة".
-3. الاسم الرسمي: «خيال» والمعرّف `@KhayalAI` — صورة القناة والغلاف والوصف
-   الجاهز للنسخ وكل تفاصيل الهوية في **BRANDING.md**.
-4. فعّل التخصيص المتقدم: كلمات القناة (في BRANDING.md)، بلد النشر: مصر، أضف روابط التواصل.
-
-### 2) ربط الـ API (OAuth) — استخدم ملف الصلاحيات الذي لديك بالفعل
-
-1. ملف `client_secret.json` موجود بالفعل في جذر المشروع (لا ترفعه لأي مستودع).
-2. في Google Cloud Console بمشروع youtube-516401:
-   - فعّل **YouTube Data API v3** من APIs & Services.
-   - من OAuth consent screen اخترExternal واملأ الحقول الأساسية.
-   - في Test users أضف بريد حساب القناة.
-3. ثم من جهازك:
+### 2) ربط الـ API (OAuth)
 ```bash
-python modules/03_oauth_setup.py
+python modules/03_oauth_setup.py   # يفتح نافذة موافقة Google ويحفظ token.json محلياً
 ```
-   ستفتح نافذة موافقة Google: سجّل الدخول بحساب القناة، إن ظهرت رسالة
-   «لم يُتحقق من التطبيق» اختر Advanced ثم Go to (هذا تطبيقك الخاص)، فعّل الإذنين
-   (إدارة الفيديوهات + إدارة حساب يوتيوب) واضغط Continue. يُحفظ التوكن محلياً
-   في token.json ولا يغادر جهازك أبداً.
+(يفترض تفعيل YouTube Data API v3 وإضافة بريد القناة في Test users — التفاصيل أدناه.)
 
-### 3) الموسيقى والخطوط
+### 3) الخطوط
+Almarai + Amiri موجودة في `assets/fonts/` — يعمل المحرك بها مباشرة.
 
-- الموسيقى: وحدة الإنتاج المحلي تولّد موسيقى توتر أصلية تلقائياً (`assets/music/bgm_dark.wav`).
-  ويمكن استبدالها بأي مقطع حر باسم `assets/music/bg.mp3` (انظر assets/music/README.md).
-- الخط: خط الهوية Tajawal يُنزَّل تلقائياً عند أول تشغيل لوحدة 08 (راجع assets/fonts/README.md).
-
-## الاستخدام اليومي (الجدول المتناوب)
-
-### المسار المحلي الكامل (الأسرع — لا يحتاج أي موقع توليد خارجي)
+## الاستخدام اليومي
 
 ```bash
-# يوم شورتس: إنتاج شورت كامل من ملف بياناته (صور AI + صوت مصري + موسيقى + مونتاج)
-python modules/08_produce_short.py --ep s01
-python modules/06_seo_pack.py --ep s01
-python modules/05_thumbnail.py --ep s01 --title "مين اللي صوّرني؟!" \
-    --bg assets/ep_imgs/s01/bg_04.png --out output/s01_thumb1.png --vertical
-python modules/07_upload_youtube.py --ep s01 --type short --now
+# وشوف حلقة اليوم وأمر تشغيلها:
+python router.py data/episodes/ep01_week1.json
 
-# إعادة استخدام ما سبق توليده (صور/صوت/إطارات) بعد تعديل النصوص فقط:
-python modules/08_produce_short.py --ep s02 --skip-images
+# إنتاج شورت ستيك مان (المسار الأساسي):
+cd fullmotion
+cp scene_ep01_s01.py scene_s02.py   # عدّل LINES والمشاهد
+python audio_vo.py                  # صوت مصري + توقيتات كلمات + موسيقى
+python scene_s02.py                  # رندر الحركة الكاملة 1080×1920
+cd ..
+python modules/06_seo_pack.py --ep s02
+python modules/05_thumbnail.py --ep s02 --vertical
+python modules/07_upload_youtube.py --ep s02 --type short   # أو بجدولة publishAt
+
+# حلقة 3D: blender -b -P blender/pyramid_scene.py ثم الدمج مع mix.m4a
+# مشاهد واقعية: colab/generate_realistic_colab.py على Colab ثم modules/04_merge_scenes.py
+# تقرير الأداء: YT_API_KEY="..." python modules/01_analyze_channel.py --handle "@KhayalAI"
 ```
 
-ملفات بيانات الشورتس: `data/episodes/s01.json` و`data/episodes/s02.json` — كل مشهد فيه:
-مطالبة الصورة (bg_prompt)، التسمية التوضيحية (caption)، والتعليق الصوتي بالعامية
-المصرية (vo) بصوت ar-EG-ShakirNeural من edge-tts.
-
-### المسار اليدوي عبر مواقع التوليد المجانية (حصة القاعدة صفر)
-
-```bash
-# يوم شورتس (الفتحة الأولى 13:00):
-bash run_pipeline.sh s01 short 1
-
-# يوم شورتس (الفتحة الثانية 20:30):
-bash run_pipeline.sh s02 short 2
-
-# يوم الحلقة الطويلة (18:00):
-bash run_pipeline.sh ep01 long
-
-# التحليل بعد النشر (بساعة وأسبوعياً):
-YT_API_KEY="مفتاحك" python modules/01_analyze_channel.py --handle "@KhayalAI"
-```
-
-## رفع الحزمة إلى مستودع GitHub
+## رفع الحزمة إلى GitHub
 
 المستودع: https://github.com/mos092jns1-lang/ai-video-studio
 
-الطريقة الآمنة والأسرع — سكربت جاهز:
-```bash
-bash tools/push_to_github.sh
-```
-سيطلب توكن GitHub شخصي (Permissions: Contents → Read and write) ويجري الرفع،
-مع التزام .gitignore بعدم رفع client_secret.json أو token.json أو أي مخرجات.
+> تنبيه أمان حاسم: `client_secret.json` و`token.json` لا يُرفعان للمستودع ولا يُشاركان مع
+> أحد (مغطيان بـ.gitignore). لو تسرب الـ Secret يوماً في أي مكان — دوّره فوراً من
+> Google Cloud Console (OAuth Client → Rotate). التحقق الرسمي (بريك الـ100 مستخدم)
+> يُطلب من Google عندما تكبر القناة.
 
-> تنبيه أمان حاسم: ملفا `client_secret.json` و`token.json` لا يُرفعان للمستودع
-> ولا يُشاركان مع أي شخص أو أداة. ملف client_secret.json النوع "installed"
-> يُصمم للعمل على جهازك أنت فقط.
+## المبدأ الذهبي (القاعدة صفر) — للفروع الواقعية عبر مواقع التوليد
+
+قبل أي سكربت مشاهد واقعية على مواقع التوليد المجانية: شغّل `modules/02_budget.py`
+(240 ثانية/يوم ≈ 16 مشهداً). المحركات المحلية (fullmotion/blender/manim) **بلا حدود**.
