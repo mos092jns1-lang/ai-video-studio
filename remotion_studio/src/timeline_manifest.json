@@ -1,0 +1,54 @@
+[
+  {
+    "scene_id": 1,
+    "visual_theme": "desert_night_pyramids",
+    "camera_motion": "slow_zoom_in",
+    "transition_in": "crossfade",
+    "character_action": "explaining_excited",
+    "scene_offset_frames": 0,
+    "segments": [
+      {
+        "display_text": "كل اللي تعرفه عن الأهرامات ممكن يكون غلط!",
+        "audio_file": "audio/scene_01_seg_00.mp3",
+        "sfx": "whoosh.mp3",
+        "visual_element": "pyramid_highlight_cross",
+        "start_sec": 0.0,
+        "duration_sec": 3.6,
+        "start_frame": 0,
+        "duration_frames": 114
+      },
+      {
+        "display_text": "عشان كده خليني أقولك على الحقيقة!",
+        "audio_file": "audio/scene_01_seg_01.mp3",
+        "sfx": "pop.mp3",
+        "visual_element": "question_mark",
+        "start_sec": 3.8,
+        "duration_sec": 3.312,
+        "start_frame": 114,
+        "duration_frames": 105
+      }
+    ],
+    "scene_duration_frames": 231
+  },
+  {
+    "scene_id": 2,
+    "visual_theme": "hieroglyph_wall",
+    "camera_motion": "pan_right",
+    "transition_in": "slide_left",
+    "character_action": "pointing",
+    "scene_offset_frames": 231,
+    "segments": [
+      {
+        "display_text": "الفراعنة غسلوا سنانهم قبل العالم كله!",
+        "audio_file": "audio/scene_02_seg_00.mp3",
+        "sfx": "ding.mp3",
+        "visual_element": "number:5000",
+        "start_sec": 0.0,
+        "duration_sec": 3.456,
+        "start_frame": 0,
+        "duration_frames": 109
+      }
+    ],
+    "scene_duration_frames": 122
+  }
+]
